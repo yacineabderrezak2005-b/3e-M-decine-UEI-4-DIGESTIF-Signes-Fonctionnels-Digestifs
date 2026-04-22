@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sémiologie Digestive — Signes Fonctionnels Digestifs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #06090a;
+            --bg-secondary: #0b1014;
+            --bg-tertiary: #0f161b;
+            --card: rgba(14, 24, 30, 0.7);
+            --card-solid: #0e181e;
+            --card-hover: rgba(18, 32, 40, 0.85);
+            --border: rgba(52, 211, 153, 0.1);
+            --border-strong: rgba(52, 211, 153, 0.25);
+            --fg: #e6f0ea;
+            --fg-muted: #7a998a;
+            --accent: #34d399;
+            --accent-glow: rgba(52, 211, 153, 0.35);
+            --accent-warm: #f5b731;
+            --accent-red: #ef5350;
+            --accent-red-glow: rgba(239, 83, 80, 0.3);
+            --accent-blue: #4fc3f7;
+            --accent-purple: #ce93d8;
+            --accent-teal: #26a69a;
+            --glass: rgba(14, 24, 30, 0.45);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg);
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+
+        /* Noise overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.5;
+        }
+
+        /* Canvas background */
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Reading progress */
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-teal), var(--accent));
+            background-size: 200% 100%;
+            animation: shimmerBar 3s linear infinite;
+            z-index: 10001;
+            transition: width 0.08s linear;
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        @keyframes shimmerBar {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Navigation */
+        .nav-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10000;
+            background: rgba(6, 9, 10, 0.75);
+            backdrop-filter: blur(24px) saturate(1.4);
+            border-bottom: 1px solid var(--border);
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-hidden { transform: translateY(-100%); }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-gradient {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 30% 20%, rgba(52, 211, 153, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 50% at 80% 70%, rgba(38, 166, 154, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse 40% 40% at 50% 50%, rgba(245, 183, 49, 0.02) 0%, transparent 50%);
+            z-index: 1;
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(52, 211, 153, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(52, 211, 153, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            z-index: 1;
+            mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 20%, transparent 70%);
+        }
+
+        /* Animated orbs */
+        .hero-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 1;
+        }
+
+        .orb-1 {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.12), transparent 70%);
+            top: -10%; left: -10%;
+            animation: orbMove1 12s ease-in-out infinite;
+        }
+
+        .orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(38, 166, 154, 0.1), transparent 70%);
+            bottom: -5%; right: -8%;
+            animation: orbMove2 15s ease-in-out infinite;
+        }
+
+        .orb-3 {
+            width: 250px; height: 250px;
+            background: radial-gradient(circle, rgba(245, 183, 49, 0.08), transparent 70%);
+            top: 40%; right: 20%;
+            animation: orbMove3 10s ease-in-out infinite;
+        }
+
+        @keyframes orbMove1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(60px, 30px) scale(1.1); }
+            66% { transform: translate(-30px, -20px) scale(0.9); }
+        }
+        @keyframes orbMove2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-40px, -30px) scale(1.05); }
+            66% { transform: translate(50px, 20px) scale(0.95); }
+        }
+        @keyframes orbMove3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, 40px) scale(1.15); }
+        }
+
+        /* Title animation */
+        .hero-title-line {
+            display: block;
+            overflow: hidden;
+        }
+
+        .hero-title-line span {
+            display: inline-block;
+            animation: slideUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transform: translateY(110%);
+        }
+
+        .hero-title-line:nth-child(2) span { animation-delay: 0.15s; }
+
+        @keyframes slideUp {
+            to { transform: translateY(0); }
+        }
+
+        .hero-subtitle {
+            animation: fadeUp 1s 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .hero-meta {
+            animation: fadeUp 1s 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .hero-actions {
+            animation: fadeUp 1s 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent) 0%, #6ee7b7 30%, var(--accent-teal) 60%, var(--accent-warm) 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 6s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Section */
+        .section-block {
+            padding: 120px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .section-block:nth-child(even) {
+            background: var(--bg-secondary);
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 2%, var(--border-strong) 50%, transparent 98%);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Section number */
+        .section-num {
+            font-family: 'Playfair Display', serif;
+            font-size: 8rem;
+            font-weight: 900;
+            background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), transparent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: absolute;
+            top: 40px;
+            left: -20px;
+            line-height: 1;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Glass card */
+        .glass-card {
+            background: var(--card);
+            backdrop-filter: blur(16px) saturate(1.2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), transparent 50%, rgba(52, 211, 153, 0.05));
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            -webkit-mask-composite: xor;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .glass-card:hover {
+            background: var(--card-hover);
+            transform: translateY(-6px);
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                0 0 40px rgba(52, 211, 153, 0.05);
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Color line top */
+        .glass-card .top-line {
+            position: absolute;
+            top: 0;
+            left: 24px;
+            right: 24px;
+            height: 2px;
+            border-radius: 0 0 4px 4px;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover .top-line {
+            transform: scaleX(1);
+        }
+
+        .line-green { background: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+        .line-warm { background: var(--accent-warm); box-shadow: 0 0 12px rgba(245, 183, 49, 0.3); }
+        .line-red { background: var(--accent-red); box-shadow: 0 0 12px var(--accent-red-glow); }
+        .line-blue { background: var(--accent-blue); box-shadow: 0 0 12px rgba(79, 195, 247, 0.3); }
+        .line-purple { background: var(--accent-purple); box-shadow: 0 0 12px rgba(206, 147, 216, 0.3); }
+        .line-teal { background: var(--accent-teal); box-shadow: 0 0 12px rgba(38, 166, 154, 0.3); }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 16px;
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .badge-green { background: rgba(52, 211, 153, 0.1); color: var(--accent); border: 1px solid rgba(52, 211, 153, 0.15); }
+        .badge-warm { background: rgba(245, 183, 49, 0.1); color: var(--accent-warm); border: 1px solid rgba(245, 183, 49, 0.15); }
+        .badge-red { background: rgba(239, 83, 80, 0.1); color: var(--accent-red); border: 1px solid rgba(239, 83, 80, 0.15); }
+        .badge-blue { background: rgba(79, 195, 247, 0.1); color: var(--accent-blue); border: 1px solid rgba(79, 195, 247, 0.15); }
+        .badge-purple { background: rgba(206, 147, 216, 0.1); color: var(--accent-purple); border: 1px solid rgba(206, 147, 216, 0.15); }
+        .badge-teal { background: rgba(38, 166, 154, 0.1); color: var(--accent-teal); border: 1px solid rgba(38, 166, 154, 0.15); }
+
+        /* Styled list */
+        .styled-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .styled-list li {
+            padding: 7px 0 7px 24px;
+            position: relative;
+            font-size: 0.92rem;
+            color: var(--fg-muted);
+        }
+
+        .styled-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 15px;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+        }
+
+        .styled-list.green li::before { background: var(--accent); box-shadow: 0 0 6px var(--accent-glow); }
+        .styled-list.warm li::before { background: var(--accent-warm); box-shadow: 0 0 6px rgba(245, 183, 49, 0.3); }
+        .styled-list.red li::before { background: var(--accent-red); box-shadow: 0 0 6px var(--accent-red-glow); }
+        .styled-list.blue li::before { background: var(--accent-blue); box-shadow: 0 0 6px rgba(79, 195, 247, 0.3); }
+        .styled-list.purple li::before { background: var(--accent-purple); box-shadow: 0 0 6px rgba(206, 147, 216, 0.3); }
+
+        /* Exploration tags */
+        .exploration-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            background: rgba(79, 195, 247, 0.06);
+            border: 1px solid rgba(79, 195, 247, 0.15);
+            border-radius: 10px;
+            font-size: 0.82rem;
+            color: var(--accent-blue);
+            margin: 3px;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .exploration-tag:hover {
+            background: rgba(79, 195, 247, 0.12);
+            border-color: rgba(79, 195, 247, 0.35);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(79, 195, 247, 0.1);
+        }
+
+        /* Alert gravite */
+        .alert-gravite {
+            background: rgba(239, 83, 80, 0.06);
+            border: 1px solid rgba(239, 83, 80, 0.2);
+            border-left: 4px solid var(--accent-red);
+            border-radius: 0 16px 16px 0;
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alert-gravite::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at left, rgba(239, 83, 80, 0.08), transparent 60%);
+            pointer-events: none;
+        }
+
+        /* Accordion */
+        .accordion-btn {
+            width: 100%;
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px 28px;
+            color: var(--fg);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .accordion-btn:hover {
+            background: var(--card-hover);
+            border-color: var(--border-strong);
+        }
+
+        .accordion-btn.open {
+            border-radius: 16px 16px 0 0;
+            border-color: var(--border-strong);
+            background: var(--card-hover);
+        }
+
+        .accordion-btn .chevron {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        .accordion-btn.open .chevron { transform: rotate(180deg); }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .accordion-content.open { max-height: 4000px; }
+
+        .accordion-inner { padding: 28px; }
+
+        /* Syndrome table */
+        .syndrome-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: var(--card);
+            backdrop-filter: blur(12px);
+        }
+
+        .syndrome-table thead th {
+            background: rgba(52, 211, 153, 0.06);
+            color: var(--accent);
+            font-weight: 700;
+            padding: 18px 24px;
+            text-align: left;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-bottom: 1px solid var(--border-strong);
+        }
+
+        .syndrome-table tbody td {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--fg);
+            vertical-align: top;
+        }
+
+        .syndrome-table tbody tr { transition: background 0.25s ease; }
+
+        .syndrome-table tbody tr:hover {
+            background: rgba(52, 211, 153, 0.03);
+        }
+
+        .syndrome-table tbody tr:last-child td { border-bottom: none; }
+
+        /* Sidebar dots */
+        .sidebar-nav {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 9000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: rgba(52, 211, 153, 0.15);
+            border: 1px solid rgba(52, 211, 153, 0.1);
+            transition: all 0.35s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .sidebar-dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 16px var(--accent-glow), 0 0 4px var(--accent);
+            transform: scale(1.5);
+            border-color: transparent;
+        }
+
+        .sidebar-dot .tooltip {
+            position: absolute;
+            right: 24px;
+            top: 50%;
+            transform: translateY(-50%) translateX(4px);
+            background: var(--card-solid);
+            border: 1px solid var(--border);
+            color: var(--fg);
+            padding: 5px 14px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .sidebar-dot:hover .tooltip {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* Floating CTA */
+        .float-cta {
+            position: fixed;
+            bottom: 28px;
+            left: 28px;
+            z-index: 8000;
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg);
+            font-size: 1.1rem;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.35s ease;
+            box-shadow: 0 4px 24px var(--accent-glow);
+            border: none;
+        }
+
+        .float-cta.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .float-cta:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 32px var(--accent-glow);
+        }
+
+        /* Pain type mini card */
+        .pain-card {
+            padding: 20px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .pain-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--border-strong);
+        }
+
+        /* Footer glow */
+        .footer-section {
+            position: relative;
+            z-index: 2;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-section::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 200px;
+            background: radial-gradient(ellipse, rgba(52, 211, 153, 0.04), transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Credit badge */
+        .credit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 24px;
+            background: rgba(52, 211, 153, 0.05);
+            border: 1px solid rgba(52, 211, 153, 0.12);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            letter-spacing: 0.02em;
+        }
+
+        .credit-badge .dot-sep {
+            width: 3px; height: 3px;
+            border-radius: 50%;
+            background: rgba(52, 211, 153, 0.3);
+        }
+
+        /* Pulse dot for urgent */
+        .pulse-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--accent-red);
+            position: relative;
+            display: inline-block;
+        }
+
+        .pulse-dot::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-red);
+            animation: pulse 2s ease-out infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .sidebar-nav { display: none; }
+            .section-block { padding: 70px 0; }
+            .section-num { font-size: 5rem; }
+            .syndrome-table thead th, .syndrome-table tbody td { padding: 12px 14px; font-size: 0.8rem; }
+            .glass-card { padding: 24px; border-radius: 16px; }
+            .float-cta { bottom: 16px; left: 16px; width: 42px; height: 42px; border-radius: 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Canvas fond animé -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- Barre de progression -->
+<div class="reading-progress" id="readingProgress"></div>
+
+<!-- Navigation -->
+<nav class="nav-fixed" id="mainNav">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent), var(--accent-teal)); box-shadow: 0 0 20px var(--accent-glow);">
+                <i class="fas fa-stethoscope text-sm" style="color: var(--bg);"></i>
+            </div>
+            <div class="hidden sm:block">
+                <span class="font-bold text-sm tracking-wide">Sémiologie Digestive</span>
+            </div>
+        </div>
+        <div class="hidden lg:flex items-center gap-7 text-xs font-medium tracking-wider uppercase" style="color: var(--fg-muted);">
+            <a href="#objectifs" class="hover:text-emerald-400 transition-colors duration-200">Objectifs</a>
+            <a href="#appetit" class="hover:text-emerald-400 transition-colors duration-200">Appétit</a>
+            <a href="#dysphagie" class="hover:text-emerald-400 transition-colors duration-200">Dysphagie</a>
+            <a href="#vomissements" class="hover:text-emerald-400 transition-colors duration-200">Vomissements</a>
+            <a href="#transit" class="hover:text-emerald-400 transition-colors duration-200">Transit</a>
+            <a href="#douleurs" class="hover:text-emerald-400 transition-colors duration-200">Douleurs</a>
+            <a href="#hemorragies" class="hover:text-emerald-400 transition-colors duration-200">Hémorragies</a>
+            <a href="#syndromes" class="hover:text-emerald-400 transition-colors duration-200">Syndromes</a>
+        </div>
+        <button id="mobileMenuBtn" class="lg:hidden text-lg" style="color: var(--fg-muted);" aria-label="Ouvrir le menu">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+    <div id="mobileMenu" class="lg:hidden hidden px-6 pb-5">
+        <div class="flex flex-col gap-3 text-sm font-medium" style="color: var(--fg-muted);">
+            <a href="#objectifs" class="mobile-link hover:text-emerald-400 py-1.5 transition-colors">Objectifs Pédagogiques</a>
+            <a href="#appetit" class="mobile-link hover:text-emerald-400 py-1.5 transition-colors">Troubles de l'Appétit</a>
+            <a href="#dysphagie" class="mobile-link hover:text-emerald-400 py-1.5 transition-colors">Dysphagie</a>
+            <a href="#vomissements" class="mobile-link hover:text-emerald-400 py-1.5 transition-colors">Vomissements</a>
+            <a href="#transit" class="mobile-link hover:text-emerald-400 py-1.5 transition-colors">Troubles du Transit</a>
+            <a href="#douleurs" class="mobile-link hover:text-emerald-400 py-1.5 transition-colors">Douleurs Abdominales</a>
+            <a href="#hemorragies" class="mobile-link hover:text-emerald-400 py-1.5 transition-colors">Hémorragies Digestives</a>
+            <a href="#syndromes" class="mobile-link hover:text-emerald-400 py-1.5 transition-colors">Principaux Syndromes</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Sidebar -->
+<div class="sidebar-nav" id="sidebarNav">
+    <div class="sidebar-dot" data-target="hero"><span class="tooltip">Accueil</span></div>
+    <div class="sidebar-dot" data-target="objectifs"><span class="tooltip">Objectifs</span></div>
+    <div class="sidebar-dot" data-target="appetit"><span class="tooltip">Appétit</span></div>
+    <div class="sidebar-dot" data-target="dysphagie"><span class="tooltip">Dysphagie</span></div>
+    <div class="sidebar-dot" data-target="vomissements"><span class="tooltip">Vomissements</span></div>
+    <div class="sidebar-dot" data-target="transit"><span class="tooltip">Transit</span></div>
+    <div class="sidebar-dot" data-target="douleurs"><span class="tooltip">Douleurs</span></div>
+    <div class="sidebar-dot" data-target="hemorragies"><span class="tooltip">Hémorragies</span></div>
+    <div class="sidebar-dot" data-target="syndromes"><span class="tooltip">Syndromes</span></div>
+</div>
+
+<!-- Bouton retour en haut flottant -->
+<button class="float-cta" id="floatCta" aria-label="Retour en haut">
+    <i class="fas fa-arrow-up"></i>
+</button>
+
+<!-- ============================== HERO ============================== -->
+<section class="hero" id="hero">
+    <div class="hero-gradient"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-orb orb-1"></div>
+    <div class="hero-orb orb-2"></div>
+    <div class="hero-orb orb-3"></div>
+
+    <div class="relative z-10 text-center max-w-5xl mx-auto px-6">
+        <div class="mb-6">
+            <span class="badge badge-green" style="animation: fadeUp 0.8s 0.1s cubic-bezier(0.16,1,0.3,1) forwards; opacity:0; transform:translateY(20px);">
+                <i class="fas fa-graduation-cap"></i>
+                3ème Année de Médecine — 2025/2026
+            </span>
+        </div>
+
+        <h1 class="text-5xl sm:text-6xl md:text-8xl font-black leading-none mb-8" style="letter-spacing: -0.03em;">
+            <span class="hero-title-line"><span>Les Signes Fonctionnels</span></span>
+            <span class="hero-title-line"><span class="gradient-text">Digestifs</span></span>
+        </h1>
+
+        <p class="hero-subtitle text-lg md:text-xl mb-6 max-w-2xl mx-auto" style="color: var(--fg-muted); line-height: 1.8;">
+            Cours de Sémiologie — Faculté de Médecine Saad Dahlab Blida 1
+        </p>
+
+        <div class="hero-meta flex flex-wrap items-center justify-center gap-5 text-sm mb-14" style="color: var(--fg-muted);">
+            <span class="flex items-center gap-2">
+                <i class="fas fa-user-doctor" style="color: var(--accent);"></i>
+                Dr N. EL Ayadi
+            </span>
+            <span style="color: var(--border);">|</span>
+            <span class="flex items-center gap-2">
+                <i class="fas fa-user-doctor" style="color: var(--accent);"></i>
+                Dr Imane Guettaf
+            </span>
+            <span style="color: var(--border);">|</span>
+            <span class="flex items-center gap-2">
+                <i class="fas fa-hospital" style="color: var(--accent);"></i>
+                CHU de Douera
+            </span>
+        </div>
+
+        <div class="hero-actions flex flex-wrap justify-center gap-4">
+            <a href="#objectifs" class="inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-sm transition-all duration-300 hover:scale-105" style="color: var(--bg); background: linear-gradient(135deg, var(--accent), var(--accent-teal)); box-shadow: 0 4px 30px var(--accent-glow);">
+                Commencer le cours
+                <i class="fas fa-arrow-down text-xs"></i>
+            </a>
+            <a href="#syndromes" class="inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-bold text-sm border transition-all duration-300 hover:scale-105 hover:border-emerald-500/30" style="color: var(--accent); border-color: var(--border); background: rgba(52, 211, 153, 0.04);">
+                Tableau des syndromes
+                <i class="fas fa-table text-xs"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2" style="color: var(--fg-muted); animation: fadeUp 1s 1.3s cubic-bezier(0.16,1,0.3,1) forwards; opacity:0;">
+        <span class="text-xs tracking-[0.2em] uppercase font-medium">Défiler</span>
+        <div class="w-5 h-9 border-2 rounded-full flex justify-center pt-2" style="border-color: rgba(52,211,153,0.2);">
+            <div class="w-1 h-2.5 rounded-full" style="background: var(--accent); animation: scrollBounce 2.5s ease-in-out infinite;"></div>
+        </div>
+    </div>
+</section>
+
+<style>
+    @keyframes scrollBounce {
+        0%, 100% { transform: translateY(0); opacity: 0.8; }
+        50% { transform: translateY(8px); opacity: 0.2; }
+    }
+</style>
+
+<!-- ============================== OBJECTIFS ============================== -->
+<section class="section-block" id="objectifs">
+    <div class="max-w-6xl mx-auto px-6 relative">
+        <span class="section-num">01</span>
+        <div class="reveal text-center mb-16">
+            <span class="badge badge-green mb-4"><i class="fas fa-bullseye"></i> Fondamentaux</span>
+            <h2 class="text-4xl md:text-6xl font-bold mb-5">Objectifs Pédagogiques</h2>
+            <p class="text-lg max-w-2xl mx-auto" style="color: var(--fg-muted);">Ce que vous saurez maîtriser à l'issue de ce cours</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-7">
+            <div class="glass-card reveal reveal-delay-1">
+                <div class="top-line line-green"></div>
+                <div class="w-14 h-14 rounded-2xl mb-5 flex items-center justify-center" style="background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52,211,153,0.12);">
+                    <i class="fas fa-search-plus text-xl" style="color: var(--accent);"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">Identifier</h3>
+                <p style="color: var(--fg-muted); font-size: 0.93rem; line-height: 1.7;">Les principaux signes fonctionnels digestifs et leurs caractéristiques sémiologiques précises</p>
+            </div>
+            <div class="glass-card reveal reveal-delay-2">
+                <div class="top-line line-warm"></div>
+                <div class="w-14 h-14 rounded-2xl mb-5 flex items-center justify-center" style="background: rgba(245, 183, 49, 0.08); border: 1px solid rgba(245,183,49,0.12);">
+                    <i class="fas fa-compass text-xl" style="color: var(--accent-warm);"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">Orienter</h3>
+                <p style="color: var(--fg-muted); font-size: 0.93rem; line-height: 1.7;">Le diagnostic en fonction des symptômes et orienter les explorations complémentaires selon la clinique</p>
+            </div>
+            <div class="glass-card reveal reveal-delay-3">
+                <div class="top-line line-red"></div>
+                <div class="w-14 h-14 rounded-2xl mb-5 flex items-center justify-center" style="background: rgba(239, 83, 80, 0.08); border: 1px solid rgba(239,83,80,0.12);">
+                    <i class="fas fa-exclamation-triangle text-xl" style="color: var(--accent-red);"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3">Reconnaitre</h3>
+                <p style="color: var(--fg-muted); font-size: 0.93rem; line-height: 1.7;">Les signes de gravité et réaliser un regroupement syndromique cohérent</p>
+            </div>
+        </div>
+
+        <!-- Introduction box -->
+        <div class="glass-card mt-14 reveal" style="border-color: rgba(52, 211, 153, 0.18); background: rgba(52, 211, 153, 0.03);">
+            <div class="top-line line-green"></div>
+            <div class="flex items-start gap-5">
+                <div class="w-12 h-12 rounded-xl flex-shrink-0 flex items-center justify-center mt-1" style="background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52,211,153,0.15);">
+                    <i class="fas fa-book-open" style="color: var(--accent);"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Introduction</h3>
+                    <p style="color: var(--fg-muted); font-size: 0.93rem; line-height: 1.85; margin-bottom: 20px;">
+                        L'analyse des troubles fonctionnels est faite au cours de l'<strong style="color: var(--fg);">interrogatoire</strong>, temps capital de l'examen de l'appareil digestif. Les troubles fonctionnels digestifs comprennent :
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="exploration-tag"><i class="fas fa-utensils"></i> Troubles de l'appétit</span>
+                        <span class="exploration-tag"><i class="fas fa-circle-notch"></i> Dysphagie</span>
+                        <span class="exploration-tag"><i class="fas fa-prescription-bottle"></i> Vomissements</span>
+                        <span class="exploration-tag"><i class="fas fa-arrows-alt"></i> Troubles du transit</span>
+                        <span class="exploration-tag"><i class="fas fa-bolt"></i> Douleurs abdominales</span>
+                        <span class="exploration-tag"><i class="fas fa-tint"></i> Hémorragies digestives</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================== APPÉTIT ============================== -->
+<section class="section-block" id="appetit">
+    <div class="max-w-6xl mx-auto px-6 relative">
+        <span class="section-num">02</span>
+        <div class="reveal mb-14">
+            <span class="badge badge-warm mb-4"><i class="fas fa-utensils"></i> Troubles de l'appétit</span>
+            <h2 class="text-4xl md:text-6xl font-bold mb-5">Anorexie & Polyphagie</h2>
+        </div>
+        <div class="grid md:grid-cols-2 gap-8">
+            <div class="glass-card reveal">
+                <div class="top-line line-warm"></div>
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-13 h-13 rounded-2xl flex items-center justify-center" style="width:52px;height:52px;background:rgba(245,183,49,0.08);border:1px solid rgba(245,183,49,0.12);">
+                        <i class="fas fa-arrow-down text-xl" style="color: var(--accent-warm);"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold">Anorexie</h3>
+                        <p class="text-sm" style="color: var(--fg-muted);">Diminution ou perte de l'appétit</p>
+                    </div>
+                </div>
+                <div class="mb-5">
+                    <p class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--accent-warm);">Types</p>
+                    <ul class="styled-list warm">
+                        <li><strong style="color: var(--fg);">Globale :</strong> intéressant tous les aliments</li>
+                        <li><strong style="color: var(--fg);">Elective :</strong> ne portant que sur certains aliments</li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--accent-warm);">Étiologies</p>
+                    <ul class="styled-list warm">
+                        <li><strong style="color: var(--fg);">Digestive :</strong> ulcère gastro-duodénal, cancer digestif</li>
+                        <li><strong style="color: var(--fg);">Infectieuse :</strong> tuberculose</li>
+                        <li><strong style="color: var(--fg);">Psychique :</strong> anorexie mentale</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="glass-card reveal reveal-delay-2">
+                <div class="top-line line-teal"></div>
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="rounded-2xl flex items-center justify-center" style="width:52px;height:52px;background:rgba(38,166,154,0.08);border:1px solid rgba(38,166,154,0.12);">
+                        <i class="fas fa-arrow-up text-xl" style="color: var(--accent-teal);"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold">Polyphagie</h3>
+                        <p class="text-sm" style="color: var(--fg-muted);">Augmentation de l'appétit</p>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--accent-teal);">Étiologies</p>
+                    <ul class="styled-list green">
+                        <li><strong style="color: var(--fg);">Diabète</strong></li>
+                        <li><strong style="color: var(--fg);">Obésité</strong></li>
+                        <li><strong style="color: var(--fg);">Troubles psychiques / psychiatriques</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================== DYSPHAGIE ============================== -->
+<section class="section-block" id="dysphagie">
+    <div class="max-w-6xl mx-auto px-6 relative">
+        <span class="section-num">03</span>
+        <div class="reveal mb-14">
+            <span class="badge badge-red mb-4"><i class="fas fa-circle-notch"></i> Dysphagie</span>
+            <h2 class="text-4xl md:text-6xl font-bold mb-5">La Dysphagie</h2>
+            <p class="text-lg max-w-3xl" style="color: var(--fg-muted);">Sensation de blocage ou de gêne lors du passage des aliments dans l'œsophage</p>
+        </div>
+
+        <div class="glass-card reveal mb-8">
+            <div class="top-line line-red"></div>
+            <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-user-injured" style="color: var(--accent-red);"></i> Terrain à rechercher</h3>
+            <div class="grid md:grid-cols-2 gap-x-10 gap-y-1">
+                <ul class="styled-list red">
+                    <li>Intoxication alcoolo-tabagique</li>
+                    <li>Immunodépression</li>
+                    <li>Antécédents de radiothérapie cervicale ou thoracique</li>
+                </ul>
+                <ul class="styled-list red">
+                    <li>Antécédents d'ingestion de caustique</li>
+                    <li>Maladie générale : diabète, sclérodermie, myopathie, neuropathie, cancer</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+            <div class="glass-card reveal reveal-delay-1">
+                <div class="top-line line-red"></div>
+                <p class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--accent-red);">Date de début</p>
+                <p class="text-sm" style="color: var(--fg-muted);"><strong style="color: var(--fg);">Récente :</strong> trouble mécanique<br><strong style="color: var(--fg);">Ancienne :</strong> trouble fonctionnel</p>
+            </div>
+            <div class="glass-card reveal reveal-delay-2">
+                <div class="top-line line-red"></div>
+                <p class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--accent-red);">Degré</p>
+                <p class="text-sm" style="color: var(--fg-muted);"><strong style="color: var(--fg);">Minime :</strong> accrochage grosses bouchées<br><strong style="color: var(--fg);">Importante :</strong> solides impossibles<br><strong style="color: var(--fg);">Aphagie :</strong> impossibilité absolue</p>
+            </div>
+            <div class="glass-card reveal reveal-delay-3">
+                <div class="top-line line-red"></div>
+                <p class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--accent-red);">Siège</p>
+                <p class="text-sm" style="color: var(--fg-muted);"><strong style="color: var(--fg);">Cervicale :</strong> souvent avec toux<br><strong style="color: var(--fg);">Thoracique :</strong> rétrosternale<br><strong style="color: var(--fg);">Abdominale haute :</strong> rétro-xiphoïdienne</p>
+            </div>
+            <div class="glass-card reveal reveal-delay-1">
+                <div class="top-line line-red"></div>
+                <p class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--accent-red);">Mode de début</p>
+                <p class="text-sm" style="color: var(--fg-muted);">Brutal ou progressif (évoque un cancer de l'œsophage)</p>
+            </div>
+            <div class="glass-card reveal reveal-delay-2">
+                <div class="top-line line-red"></div>
+                <p class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--accent-red);">Évolution</p>
+                <p class="text-sm" style="color: var(--fg-muted);"><strong style="color: var(--fg);">Permanente :</strong> solides → semi-liquides → liquides → aphagie<br><strong style="color: var(--fg);">Intermittente :</strong> épisodes séparés de périodes normales</p>
+            </div>
+            <div class="glass-card reveal reveal-delay-3">
+                <div class="top-line line-warm"></div>
+                <p class="text-xs font-bold uppercase tracking-wider mb-3" style="color: var(--accent-warm);">Signes accompagnateurs</p>
+                <p class="text-sm" style="color: var(--fg-muted);">RGO, odynophagie, fausses routes, régurgitations, douleurs thoraciques, hoquet, hypersialorrhée</p>
+            </div>
+        </div>
+
+        <!-- Accordeons étiologies -->
+        <div class="space-y-3 mb-8">
+            <div class="reveal">
+                <button class="accordion-btn" onclick="toggleAccordion(this)">
+                    <span class="flex items-center gap-3"><i class="fas fa-microscope" style="color: var(--accent-red);"></i> Dysphagies lésionnelles (organiques)</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </button>
+                <div class="accordion-content"><div class="accordion-inner">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <p class="text-sm font-bold mb-3" style="color: var(--accent-red);">Sténose tumorale</p>
+                            <ul class="styled-list red text-sm"><li>Cancer de l'œsophage</li><li>Cancer du cardia</li><li>Compression extrinsèque (pulmonaire, médiastinale)</li></ul>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold mb-3" style="color: var(--accent-warm);">Sténose non tumorale</p>
+                            <ul class="styled-list warm text-sm"><li>Peptique, radique, caustique</li><li>Post-chirurgicale, corps étranger</li></ul>
+                            <p class="text-sm font-bold mb-3 mt-5" style="color: var(--accent-blue);">Autres</p>
+                            <ul class="styled-list blue text-sm"><li>Œsophagite non sténosante</li><li>Diverticules, anneaux œsophagiens</li></ul>
+                        </div>
+                    </div>
+                </div></div>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <button class="accordion-btn" onclick="toggleAccordion(this)">
+                    <span class="flex items-center gap-3"><i class="fas fa-cogs" style="color: var(--accent-purple);"></i> Dysphagies non lésionnelles (fonctionnelles)</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </button>
+                <div class="accordion-content"><div class="accordion-inner">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <p class="text-sm font-bold mb-3" style="color: var(--accent-purple);">Moteur primitif</p>
+                            <ul class="styled-list purple text-sm"><li>Achalasie</li><li>Spasme diffus</li></ul>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold mb-3" style="color: var(--accent-teal);">Moteur secondaire</p>
+                            <ul class="styled-list green text-sm"><li>Diabète</li><li>Sclérodermie</li></ul>
+                        </div>
+                    </div>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="glass-card reveal">
+            <div class="top-line line-blue"></div>
+            <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-flask" style="color: var(--accent-blue);"></i> Explorations</h3>
+            <div class="flex flex-wrap gap-2">
+                <span class="exploration-tag"><i class="fas fa-search"></i> Laryngoscopie</span>
+                <span class="exploration-tag"><i class="fas fa-wave-square"></i> Échographie cervicale</span>
+                <span class="exploration-tag"><i class="fas fa-radiation"></i> TDM cervicale/thoracique</span>
+                <span class="exploration-tag"><i class="fas fa-x-ray"></i> Transit œso-gastrique</span>
+                <span class="exploration-tag"><i class="fas fa-camera"></i> Endoscopie digestive haute</span>
+                <span class="exploration-tag"><i class="fas fa-chart-line"></i> Manométrie œsophagienne</span>
+                <span class="exploration-tag"><i class="fas fa-heartbeat"></i> Échocardiographie</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================== VOMISSEMENTS ============================== -->
+<section class="section-block" id="vomissements">
+    <div class="max-w-6xl mx-auto px-6 relative">
+        <span class="section-num">04</span>
+        <div class="reveal mb-14">
+            <span class="badge badge-purple mb-4"><i class="fas fa-prescription-bottle"></i> Vomissements</span>
+            <h2 class="text-4xl md:text-6xl font-bold mb-5">Les Vomissements</h2>
+            <p class="text-lg max-w-3xl" style="color: var(--fg-muted);">Rejet brutal par la bouche du contenu de l'estomac</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-7 mb-8">
+            <div class="glass-card reveal">
+                <div class="top-line line-purple"></div>
+                <h3 class="text-lg font-bold mb-4">Circonstances & Horaire</h3>
+                <ul class="styled-list purple"><li><strong style="color:var(--fg)">Matinal à jeun :</strong> grossesse, éthylisme</li><li><strong style="color:var(--fg)">Post-prandial précoce :</strong> trouble fonctionnel</li><li><strong style="color:var(--fg)">Post-prandial tardif :</strong> cause organique</li><li>Circonstances : repas, médicaments, grossesse</li></ul>
+            </div>
+            <div class="glass-card reveal reveal-delay-2">
+                <div class="top-line line-purple"></div>
+                <h3 class="text-lg font-bold mb-4">Nombre & Nature</h3>
+                <ul class="styled-list purple"><li><strong style="color:var(--fg)">Aigu épisodique :</strong> affection aiguë</li><li><strong style="color:var(--fg)">Chronique :</strong> affection chronique digestive ou neurologique</li><li><strong style="color:var(--fg)">Nature :</strong> alimentaire, aqueux, bilieux, hématiques, fécaloïdes</li></ul>
+            </div>
+        </div>
+
+        <div class="space-y-3 mb-8">
+            <div class="reveal">
+                <button class="accordion-btn" onclick="toggleAccordion(this)">
+                    <span class="flex items-center gap-3"><i class="fas fa-stomach" style="color: var(--accent-purple);"></i> Causes digestives</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </button>
+                <div class="accordion-content"><div class="accordion-inner">
+                    <div class="flex flex-wrap gap-2">
+                        <span class="exploration-tag">Gastroentérite</span><span class="exploration-tag">Sténose du pylore</span><span class="exploration-tag">Cholécystite aiguë</span><span class="exploration-tag">Pancréatite aiguë</span><span class="exploration-tag">Hépatite aiguë</span><span class="exploration-tag">Infarctus mésentérique</span><span class="exploration-tag">Syndrome occlusif</span><span class="exploration-tag">Péritonite</span>
+                    </div>
+                </div></div>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <button class="accordion-btn" onclick="toggleAccordion(this)">
+                    <span class="flex items-center gap-3"><i class="fas fa-brain" style="color: var(--accent-warm);"></i> Causes extra-digestives</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </button>
+                <div class="accordion-content"><div class="accordion-inner">
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <div class="pain-card"><p class="text-sm font-bold mb-1" style="color:var(--accent-warm)">Neurologique</p><p class="text-xs" style="color:var(--fg-muted)">Vomissement en jet : HIC, tumeur cérébrale, syndrome méningé</p></div>
+                        <div class="pain-card"><p class="text-sm font-bold mb-1" style="color:var(--accent-red)">Gynécologique</p><p class="text-xs" style="color:var(--fg-muted)">Grossesse 1er trimestre, torsion kyste ovarien, GEU</p></div>
+                        <div class="pain-card"><p class="text-sm font-bold mb-1" style="color:var(--accent-blue)">Cardio-vasculaire</p><p class="text-xs" style="color:var(--fg-muted)">Infarctus du myocarde</p></div>
+                        <div class="pain-card"><p class="text-sm font-bold mb-1" style="color:var(--accent-purple)">Endocrinienne & Métabolique</p><p class="text-xs" style="color:var(--fg-muted)">Insuffisance surrénalienne aiguë, cétose diabétique, IRA, hypercalcémie, hyponatrémie</p></div>
+                        <div class="pain-card"><p class="text-sm font-bold mb-1" style="color:var(--accent-teal)">ORL</p><p class="text-xs" style="color:var(--fg-muted)">Vertige, atteinte vestibulaire</p></div>
+                        <div class="pain-card"><p class="text-sm font-bold mb-1" style="color:var(--fg-muted)">Autres</p><p class="text-xs" style="color:var(--fg-muted)">Intoxication médicamenteuse, psychique</p></div>
+                    </div>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="glass-card reveal">
+            <div class="top-line line-blue"></div>
+            <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-flask" style="color: var(--accent-blue);"></i> Explorations</h3>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div><p class="text-xs font-bold uppercase tracking-wider mb-2" style="color:var(--accent-blue)">Biologie</p><ul class="styled-list blue text-sm"><li>βHCG, créatininémie, lipasémie</li><li>Ionogramme, glycémie, calcémie</li><li>TSH, cortisolémie</li></ul></div>
+                <div><p class="text-xs font-bold uppercase tracking-wider mb-2" style="color:var(--accent-blue)">Imagerie</p><ul class="styled-list blue text-sm"><li>ECG, ASP</li><li>Échographie abdominale</li><li>TDM, entéro-scanner, entéro-IRM</li></ul></div>
+                <div><p class="text-xs font-bold uppercase tracking-wider mb-2" style="color:var(--accent-blue)">Endoscopie</p><ul class="styled-list blue text-sm"><li>Endoscopie digestive haute</li></ul></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================== TRANSIT ============================== -->
+<section class="section-block" id="transit">
+    <div class="max-w-6xl mx-auto px-6 relative">
+        <span class="section-num">05</span>
+        <div class="reveal mb-14">
+            <span class="badge badge-teal mb-4"><i class="fas fa-arrows-alt"></i> Troubles du transit</span>
+            <h2 class="text-4xl md:text-6xl font-bold mb-5">Troubles du Transit Intestinal</h2>
+            <p class="text-lg max-w-3xl" style="color: var(--fg-muted);">Transit normal : 1 à 2 selles/jour, homogènes et moulées, couleur donnée par le stercobilinogène</p>
+        </div>
+
+        <!-- DIARRHÉE -->
+        <div class="mb-20">
+            <div class="flex items-center gap-5 mb-10 reveal">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center" style="background: rgba(38,166,154,0.08); border: 1px solid rgba(38,166,154,0.15); box-shadow: 0 0 30px rgba(38,166,154,0.08);">
+                    <i class="fas fa-water text-2xl" style="color: var(--accent-teal);"></i>
+                </div>
+                <div>
+                    <h3 class="text-3xl md:text-4xl font-bold">La Diarrhée</h3>
+                    <p class="text-sm" style="color: var(--fg-muted);">Accélération du transit : selles trop liquides, fréquentes ou volumineuses</p>
+                </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+                <div class="glass-card reveal"><div class="top-line line-teal"></div><p class="text-xs font-bold uppercase tracking-wider mb-2" style="color:var(--accent-teal)">Motilité</p><p class="text-sm" style="color:var(--fg-muted)">Diarrhée par <strong style="color:var(--fg)">hyperkinésie</strong></p></div>
+                <div class="glass-card reveal reveal-delay-1"><div class="top-line line-teal"></div><p class="text-xs font-bold uppercase tracking-wider mb-2" style="color:var(--accent-teal)">Sécrétions</p><p class="text-sm" style="color:var(--fg-muted)">Diarrhée par <strong style="color:var(--fg)">hypersécrétion</strong></p></div>
+                <div class="glass-card reveal reveal-delay-2"><div class="top-line line-teal"></div><p class="text-xs font-bold uppercase tracking-wider mb-2" style="color:var(--accent-teal)">Absorption</p><p class="text-sm" style="color:var(--fg-muted)">Diarrhée par <strong style="color:var(--fg)">malabsorption</strong> (lésion muqueuse)</p></div>
+                <div class="glass-card reveal reveal-delay-3"><div class="top-line line-teal"></div><p class="text-xs font-bold uppercase tracking-wider mb-2" style="color:var(--accent-teal)">Digestion</p><p class="text-sm" style="color:var(--fg-muted)">Diarrhée par <strong style="color:var(--fg)">maldigestion</strong> (insuffisance enzymatique)</p></div>
+            </div>
+
+            <div class="glass-card reveal mb-10">
+                <div class="top-line line-teal"></div>
+                <h4 class="font-bold mb-4 flex items-center gap-2"><i class="fas fa-question-circle" style="color:var(--accent-teal)"></i> L'interrogatoire précise</h4>
+                <div class="grid md:grid-cols-2 gap-x-10 gap-y-2 text-sm" style="color:var(--fg-muted)">
+                    <p><strong style="color:var(--fg)">Date de début :</strong> récente (aiguë) ou ancienne (chronique)</p>
+                    <p><strong style="color:var(--fg)">Nombre de selles :</strong> par 24h</p>
+                    <p><strong style="color:var(--fg)">Horaire :</strong> matinal, post-prandial, nocturne</p>
+                    <p><strong style="color:var(--fg)">Aspect :</strong> couleur, consistance, sang, pus, glaires</p>
+                    <p><strong style="color:var(--fg)">Évolution :</strong> aiguë ou chronique</p>
+                    <p><strong style="color:var(--fg)">Accompagneurs :</strong> douleurs, nausées, vomissements</p>
+                </div>
+            </div>
+
+            <div class="space-y-3 mb-10">
+                <div class="reveal">
+                    <button class="accordion-btn" onclick="toggleAccordion(this)">
+                        <span class="flex items-center gap-3"><i class="fas fa-bolt" style="color:var(--accent-red)"></i> Diarrhées aiguës</span>
+                        <i class="fas fa-chevron-down chevron"></i>
+                    </button>
+                    <div class="accordion-content"><div class="accordion-inner">
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div><p class="text-sm font-bold mb-2" style="color:var(--accent-red)">Bactériennes</p><ul class="styled-list red text-sm"><li><strong style="color:var(--fg)">Toxi-infection :</strong> atteinte collective, rapide, vomissements, douleurs, fièvre</li><li><strong style="color:var(--fg)">Fièvre typhoïde :</strong> 2e septénaire, selles ocre/jaune orange</li><li><strong style="color:var(--fg)">Choléra :</strong> riziforme, déshydratation ++</li></ul></div>
+                            <div><p class="text-sm font-bold mb-2" style="color:var(--accent-purple)">Virales</p><p class="text-sm" style="color:var(--fg-muted)">Rotavirus, norovirus, adénovirus</p></div>
+                            <div><p class="text-sm font-bold mb-2" style="color:var(--accent-warm)">Mycosiques & Parasitaires</p><p class="text-sm" style="color:var(--fg-muted)">Candidoses, amibiase, giardiase, ascaridiose</p></div>
+                        </div>
+                    </div></div>
+                </div>
+                <div class="reveal reveal-delay-1">
+                    <button class="accordion-btn" onclick="toggleAccordion(this)">
+                        <span class="flex items-center gap-3"><i class="fas fa-clock" style="color:var(--accent-warm)"></i> Diarrhées chroniques</span>
+                        <i class="fas fa-chevron-down chevron"></i>
+                    </button>
+                    <div class="accordion-content"><div class="accordion-inner">
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div class="pain-card" style="border-color:rgba(38,166,154,0.2)"><p class="text-sm font-bold mb-2" style="color:var(--accent-teal)">Colique</p><p class="text-xs" style="color:var(--fg-muted)">Matinale, impérieuse, selle moulée puis molles/liquides, douleurs coliques, alterne avec constipation</p><p class="text-xs mt-2 font-semibold" style="color:var(--fg)">Cancer colo-rectal, diverticulose, amibiase</p></div>
+                            <div class="pain-card" style="border-color:rgba(245,183,49,0.2)"><p class="text-sm font-bold mb-2" style="color:var(--accent-warm)">Grêlique (malabsorption)</p><p class="text-xs" style="color:var(--fg-muted)">Stéatorrhée : selles molles, volumineuses, pâles, luisantes, fétides. Anorexie, amaigrissement</p><p class="text-xs mt-2 font-semibold" style="color:var(--fg)">Ictère rétention, insuffisance pancréatique, Crohn</p></div>
+                            <div class="pain-card" style="border-color:rgba(206,147,216,0.2)"><p class="text-sm font-bold mb-2" style="color:var(--accent-purple)">Motrice</p><p class="text-xs" style="color:var(--fg-muted)">Liquide, post-prandiale immédiate (30min-1h), fragments alimentaires, impérieuse</p><p class="text-xs mt-2 font-semibold" style="color:var(--fg)">Diabète, hyperthyroïdie, tumeur neuro-endocrine, psychique</p></div>
+                        </div>
+                    </div></div>
+                </div>
+            </div>
+
+            <div class="glass-card reveal">
+                <div class="top-line line-blue"></div>
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-flask" style="color:var(--accent-blue)"></i> Explorations</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="exploration-tag">FNS</span><span class="exploration-tag">TSH</span><span class="exploration-tag">Bilan inflammatoire</span><span class="exploration-tag">Hémoculture</span><span class="exploration-tag">Coproparasitologie</span><span class="exploration-tag">Calprotectine</span><span class="exploration-tag">Échographie abdominale</span><span class="exploration-tag">TDM abdominale</span><span class="exploration-tag">Entéro-TDM</span><span class="exploration-tag">Entéro-IRM</span><span class="exploration-tag">Endoscopie haute et basse</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="height:1px;background:linear-gradient(90deg,transparent,var(--border-strong),transparent);margin-bottom:60px;"></div>
+
+        <!-- CONSTIPATION -->
+        <div>
+            <div class="flex items-center gap-5 mb-10 reveal">
+                <div class="w-16 h-16 rounded-2xl flex items-center justify-center" style="background: rgba(245,183,49,0.08); border: 1px solid rgba(245,183,49,0.15); box-shadow: 0 0 30px rgba(245,183,49,0.08);">
+                    <i class="fas fa-lock text-2xl" style="color: var(--accent-warm);"></i>
+                </div>
+                <div>
+                    <h3 class="text-3xl md:text-4xl font-bold">La Constipation</h3>
+                    <p class="text-sm" style="color: var(--fg-muted);">Transit prolongé : ≤ 3 selles/semaine et/ou difficulté pour exonérer</p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-7 mb-8">
+                <div class="glass-card reveal"><div class="top-line line-warm"></div><p class="text-xs font-bold uppercase tracking-wider mb-3" style="color:var(--accent-warm)">Physiopathologie</p><ul class="styled-list warm"><li><strong style="color:var(--fg)">Anomalie de progression :</strong> stase colique par diminution motilité</li><li><strong style="color:var(--fg)">Retard à l'évacuation :</strong> dyschésie pelvi-rectale</li></ul></div>
+                <div class="glass-card reveal reveal-delay-2"><div class="top-line line-warm"></div><p class="text-xs font-bold uppercase tracking-wider mb-3" style="color:var(--accent-warm)">Interrogatoire</p><ul class="styled-list warm"><li><strong style="color:var(--fg)">Récent persistant :</strong> cause organique</li><li><strong style="color:var(--fg)">Ancien chronique :</strong> cause fonctionnelle</li><li>Selles dures, sèches, espacées ou fausse diarrhée</li><li>Ballonnement, douleur, rectorragie</li></ul></div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-7 mb-8">
+                <div class="glass-card reveal"><div class="top-line line-red"></div><p class="text-xs font-bold uppercase tracking-wider mb-3" style="color:var(--accent-red)">Causes organiques</p><ul class="styled-list red text-sm"><li>Cancer du côlon et du rectum</li><li>Colites</li></ul></div>
+                <div class="glass-card reveal reveal-delay-1"><div class="top-line line-teal"></div><p class="text-xs font-bold uppercase tracking-wider mb-3" style="color:var(--accent-teal)">Causes fonctionnelles</p><ul class="styled-list green text-sm"><li><strong style="color:var(--fg)">Transitoires :</strong> fièvre, insuffisance cardiaque, post-opératoire, grossesse, troubles ioniques</li><li><strong style="color:var(--fg)">Chroniques :</strong> erreur diététique, hypothyroïdie, déséquilibre neuro-végétatif</li></ul></div>
+            </div>
+
+            <div class="alert-gravite reveal mb-8">
+                <p class="text-sm font-bold mb-1 flex items-center gap-2" style="color:var(--accent-red)"><i class="fas fa-hand-point-right"></i> Toucher rectal</p>
+                <p class="text-sm" style="color:var(--fg-muted)">Rectum plein = dyschésie pelvi-rectale &nbsp;|&nbsp; Rectum vide = anomalie de progression colique &nbsp;|&nbsp; Rechercher une tumeur rectale</p>
+            </div>
+
+            <div class="glass-card reveal">
+                <div class="top-line line-blue"></div>
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-flask" style="color:var(--accent-blue)"></i> Explorations</h3>
+                <div class="flex flex-wrap gap-2">
+                    <span class="exploration-tag">TSH</span><span class="exploration-tag">Ionogramme</span><span class="exploration-tag">Calcémie</span><span class="exploration-tag">Endoscopie basse</span><span class="exploration-tag">Échographie abdominale</span><span class="exploration-tag">TDM abdominale</span><span class="exploration-tag">Entéro-TDM</span><span class="exploration-tag">Coloscanner</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================== HÉMORRAGIES ============================== -->
+<section class="section-block" id="hemorragies">
+    <div class="max-w-6xl mx-auto px-6 relative">
+        <span class="section-num">06</span>
+        <div class="reveal mb-14">
+            <span class="badge badge-red mb-4"><span class="pulse-dot mr-1"></span> Urgence vitale</span>
+            <h2 class="text-4xl md:text-6xl font-bold mb-5">Hémorragies Digestives</h2>
+            <p class="text-lg max-w-3xl" style="color: var(--fg-muted);">Rejet de sang par la bouche ou l'anus, provenant d'un point quelconque du tube digestif</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-7 mb-12">
+            <div class="glass-card reveal">
+                <div class="top-line line-red"></div>
+                <div class="w-13 h-13 rounded-2xl mb-5 flex items-center justify-center" style="width:52px;height:52px;background:rgba(239,83,80,0.1);border:1px solid rgba(239,83,80,0.15);">
+                    <i class="fas fa-arrow-up text-xl" style="color:var(--accent-red)"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Hématémèse</h3>
+                <p class="text-sm mb-4" style="color:var(--fg-muted)">Sang <strong style="color:var(--fg)">rouge ou noirâtre</strong>, non spumeux, caillots + débris alimentaires</p>
+                <span class="badge badge-red text-xs">Lésion haute</span>
+            </div>
+            <div class="glass-card reveal reveal-delay-1">
+                <div class="top-line line-red"></div>
+                <div class="w-13 h-13 rounded-2xl mb-5 flex items-center justify-center" style="width:52px;height:52px;background:rgba(239,83,80,0.1);border:1px solid rgba(239,83,80,0.15);">
+                    <i class="fas fa-poop text-xl" style="color:var(--accent-red)"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Méléna</h3>
+                <p class="text-sm mb-4" style="color:var(--fg-muted)">Selles <strong style="color:var(--fg)">noires</strong>, sang digéré, odeur nauséabonde. Isolé = haute ou basse. Avec hématémèse = haute</p>
+                <span class="badge badge-red text-xs">Haute ou basse</span>
+            </div>
+            <div class="glass-card reveal reveal-delay-2">
+                <div class="top-line line-red"></div>
+                <div class="w-13 h-13 rounded-2xl mb-5 flex items-center justify-center" style="width:52px;height:52px;background:rgba(239,83,80,0.1);border:1px solid rgba(239,83,80,0.15);">
+                    <i class="fas fa-tint text-xl" style="color:var(--accent-red)"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Rectorragie</h3>
+                <p class="text-sm mb-4" style="color:var(--fg-muted)">Sang <strong style="color:var(--fg)">rouge</strong>, pur, mélangé ou arrosant la selle. Exceptionnellement : hémorragie haute massive</p>
+                <span class="badge badge-red text-xs">Lésion basse</span>
+            </div>
+        </div>
+
+        <!-- Gravité -->
+        <div class="alert-gravite reveal mb-12">
+            <h3 class="text-xl font-bold mb-5 flex items-center gap-3" style="color:var(--accent-red)">
+                <span class="pulse-dot"></span> Critères de gravité — Urgence vitale
+            </h3>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <p class="text-sm font-bold mb-3" style="color:var(--fg)">Critères objectifs</p>
+                    <ul class="styled-list red"><li>Signes de choc : hypotension, tachycardie, marbrures</li><li>Froideur des extrémités, allongement TRC</li><li>Malaise, douleur thoracique (angor)</li><li>Pâleur intense, polypnée</li><li>Troubles de la conscience</li></ul>
+                </div>
+                <div>
+                    <p class="text-sm font-bold mb-3" style="color:var(--fg)">Interrogatoire : facteurs à rechercher</p>
+                    <ul class="styled-list red"><li>AINS, antiagrégants, anticoagulants</li><li>Facteurs de risque d'hépatopathie</li><li>Néoplasie digestive familiale</li><li>Antécédents : ulcère, RGO, chirurgie digestive</li><li>Éthylisme, rétrécissement aortique, diverticulose</li></ul>
+                    <div class="mt-4 p-3 rounded-xl" style="background:rgba(239,83,80,0.08);border:1px solid rgba(239,83,80,0.15);">
+                        <p class="text-xs font-bold" style="color:var(--accent-red)"><i class="fas fa-exclamation-circle mr-1"></i> La quantité de sang est souvent surestimée par le patient</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card reveal mb-8">
+            <div class="top-line line-red"></div>
+            <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-stethoscope" style="color:var(--accent-red)"></i> Examen clinique — Signes d'orientation</h3>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div><p class="text-sm font-bold mb-2" style="color:var(--accent-warm)">Cirrhose / HTAP</p><ul class="styled-list warm text-sm"><li>Bord inférieur foie tranchant</li><li>Circulation veineuse collatérale, splénomégalie</li><li>Érythrose palmaire, angiomes stellaires</li><li>Ictère, ascite, astérixis</li></ul></div>
+                <div><p class="text-sm font-bold mb-2" style="color:var(--accent-blue)">Autres éléments</p><ul class="styled-list blue text-sm"><li>Stigmates d'éthylisme chronique</li><li>Cicatrice chirurgicale, masse abdominale</li><li>Toucher rectal : masse rectale</li><li>Marge anale : fissure, fistule, hémorroïdes</li></ul></div>
+            </div>
+        </div>
+
+        <div class="glass-card reveal">
+            <div class="top-line line-blue"></div>
+            <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-flask" style="color:var(--accent-blue)"></i> Explorations</h3>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div><ul class="styled-list blue text-sm"><li><strong style="color:var(--fg)">Biologie :</strong> Groupage, FNS, TP, bilan rénal/hépatique, ionogramme</li><li><strong style="color:var(--fg)">Endoscopie haute :</strong> 1ère intention (hématémèse ± méléna, méléna isolé, rectorragie massive)</li></ul></div>
+                <div><ul class="styled-list blue text-sm"><li><strong style="color:var(--fg)">Endoscopie basse :</strong> rectorragies non massives ; si haute normale</li><li><strong style="color:var(--fg)">Vidéocapsule</strong> du grêle</li><li><strong style="color:var(--fg)">AngioTDM</strong> abdominale</li><li><strong style="color:var(--fg)">Artériographie</strong></li></ul></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================== DOULEURS ============================== -->
+<section class="section-block" id="douleurs">
+    <div class="max-w-6xl mx-auto px-6 relative">
+        <span class="section-num">07</span>
+        <div class="reveal mb-14">
+            <span class="badge badge-warm mb-4"><i class="fas fa-bolt"></i> Douleurs</span>
+            <h2 class="text-4xl md:text-6xl font-bold mb-5">Douleurs Abdominales</h2>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+            <div class="glass-card reveal"><div class="top-line line-warm"></div><p class="text-xs font-bold uppercase tracking-wider mb-3" style="color:var(--accent-warm)">Siège</p><p class="text-sm" style="color:var(--fg-muted)">9 quadrants : épigastre, hypocondres, flancs, fosses iliaques, péri-ombilicale, hypogastrique, ou diffuse</p></div>
+            <div class="glass-card reveal reveal-delay-1"><div class="top-line line-warm"></div><p class="text-xs font-bold uppercase tracking-wider mb-3" style="color:var(--accent-warm)">Irradiations</p><p class="text-sm" style="color:var(--fg-muted)">Ascendante, descendante, postérieure, ou suivant le cadre colique</p></div>
+            <div class="glass-card reveal reveal-delay-2"><div class="top-line line-warm"></div><p class="text-xs font-bold uppercase tracking-wider mb-3" style="color:var(--accent-warm)">Installation & Intensité</p><p class="text-sm" style="color:var(--fg-muted)">Brutale ou progressive. Très intense si retentissement objectif (pâleur, agitation)</p></div>
+        </div>
+
+        <!-- Types de douleur -->
+        <div class="glass-card reveal mb-10">
+            <div class="top-line line-warm"></div>
+            <h3 class="text-lg font-bold mb-6 flex items-center gap-2"><i class="fas fa-shapes" style="color:var(--accent-warm)"></i> Types de douleur</h3>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="pain-card"><p class="font-bold text-sm mb-1" style="color:var(--accent-warm)">Crampe</p><p class="text-xs" style="color:var(--fg-muted)">Torsion profonde, calmée par alimentation (« faim douloureuse »)</p></div>
+                <div class="pain-card"><p class="font-bold text-sm mb-1" style="color:var(--accent-red)">Brûlure</p><p class="text-xs" style="color:var(--fg-muted)">« Aigreurs », souvent avec pyrosis</p></div>
+                <div class="pain-card"><p class="font-bold text-sm mb-1" style="color:var(--accent-blue)">Colique</p><p class="text-xs" style="color:var(--fg-muted)">Ondes croissantes/décroissantes, d'un point à un autre (intestin, voies biliaires)</p></div>
+                <div class="pain-card"><p class="font-bold text-sm mb-1" style="color:var(--accent-purple)">Déchirante</p><p class="text-xs" style="color:var(--fg-muted)">En coup de poignard</p></div>
+                <div class="pain-card"><p class="font-bold text-sm mb-1" style="color:var(--accent-teal)">Pesanteur</p><p class="text-xs" style="color:var(--fg-muted)">Lourdeur, faux retard évacuation gastrique</p></div>
+                <div class="pain-card"><p class="font-bold text-sm mb-1" style="color:var(--accent-warm)">Battante</p><p class="text-xs" style="color:var(--fg-muted)">Épigastrique, battements aorte abdominale</p></div>
+            </div>
+        </div>
+
+        <div class="glass-card reveal mb-10">
+            <div class="top-line line-warm"></div>
+            <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-clock" style="color:var(--accent-warm)"></i> Évolution & Facteurs</h3>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div><p class="text-sm font-bold mb-2" style="color:var(--fg)">Rhythmicité</p><ul class="styled-list warm text-sm"><li>Post-prandiale précoce : immédiatement après repas</li><li>Post-prandiale tardive : à distance des repas</li><li>Paroxystique : poussées + rémissions</li><li>Permanente</li></ul></div>
+                <div><p class="text-sm font-bold mb-2" style="color:var(--fg)">Facteurs</p><ul class="styled-list warm text-sm"><li><strong>Déclenchants :</strong> aliments, épices, repas gras, AINS</li><li><strong>Sédatifs :</strong> aliments, vomissements, selles, pansements, repos</li></ul></div>
+            </div>
+        </div>
+
+        <!-- Accordeons étiologies douleurs -->
+        <div class="space-y-3 mb-10">
+            <div class="reveal">
+                <button class="accordion-btn" onclick="toggleAccordion(this)">
+                    <span class="flex items-center gap-3"><i class="fas fa-fire" style="color:var(--accent-warm)"></i> Douleurs gastriques (ulcère, perforation, gastrite, cancer)</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </button>
+                <div class="accordion-content"><div class="accordion-inner">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="pain-card" style="border-color:rgba(245,183,49,0.2)"><p class="font-bold text-sm mb-2" style="color:var(--accent-warm)">Douleur ulcéreuse</p><ul class="styled-list warm text-sm"><li><strong>Crampe</strong>, faim douloureuse</li><li>Épigastrique, irradiation en barre/dorsale</li><li>UGD : 1h30 après repas | UD : 4h</li><li>Périodique, calmée par aliments + repos</li><li>Constipation, vomissements, hémorragies</li></ul></div>
+                        <div class="space-y-4">
+                            <div class="pain-card" style="border-color:rgba(239,83,80,0.2)"><p class="font-bold text-sm mb-1" style="color:var(--accent-red)">Perforation</p><p class="text-xs" style="color:var(--fg-muted)">Coup de poignard, inhibe respiration → diffuse. Contracture + disparition matité hépatique + Douglas</p></div>
+                            <div class="pain-card" style="border-color:rgba(38,166,154,0.2)"><p class="font-bold text-sm mb-1" style="color:var(--accent-teal)">Gastrite</p><p class="text-xs" style="color:var(--fg-muted)">Épigastrique, brûlure + pyrosis, post-prandiale précoce, non périodique</p></div>
+                            <div class="pain-card" style="border-color:rgba(206,147,216,0.2)"><p class="font-bold text-sm mb-1" style="color:var(--accent-purple)">Cancer gastrique</p><p class="text-xs" style="color:var(--fg-muted)">Atypique, non rythmée, non périodique</p></div>
+                        </div>
+                    </div>
+                </div></div>
+            </div>
+            <div class="reveal reveal-delay-1">
+                <button class="accordion-btn" onclick="toggleAccordion(this)">
+                    <span class="flex items-center gap-3"><i class="fas fa-bolt" style="color:var(--accent-red)"></i> Pancréatique — Biliaire — Intestinale</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </button>
+                <div class="accordion-content"><div class="accordion-inner">
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="pain-card" style="border-color:rgba(239,83,80,0.2)"><p class="font-bold text-sm mb-2" style="color:var(--accent-red)">Pancréatite aiguë</p><p class="text-xs" style="color:var(--fg-muted)">Crampe brutale, transfixiante. Épigastre → sous-costale G, scapulaire G. Prolongée. Penchée en avant = sédation. Vomissements, fièvre, choc</p></div>
+                        <div class="pain-card" style="border-color:rgba(245,183,49,0.2)"><p class="font-bold text-sm mb-2" style="color:var(--accent-warm)">Colique hépatique</p><p class="text-xs" style="color:var(--fg-muted)">Paroxystique, brutale, inhibition respiratoire. HCD → omoplate G + épaule D = « en bretelle ». Repas gras. Murphy +</p></div>
+                        <div class="pain-card" style="border-color:rgba(38,166,154,0.2)"><p class="font-bold text-sm mb-2" style="color:var(--accent-teal)">Intestinale</p><p class="text-xs" style="color:var(--fg-muted)"><strong>Colique :</strong> cadre colique → lombes, nocturne, sédation = selles/gaz<br><strong>Appendiculaire :</strong> FID, nausées, constipation, fièvre</p></div>
+                    </div>
+                </div></div>
+            </div>
+            <div class="reveal reveal-delay-2">
+                <button class="accordion-btn" onclick="toggleAccordion(this)">
+                    <span class="flex items-center gap-3"><i class="fas fa-layer-group" style="color:var(--accent-purple)"></i> Péritonéale — Vasculaire — Pariétale — Rapportées</span>
+                    <i class="fas fa-chevron-down chevron"></i>
+                </button>
+                <div class="accordion-content"><div class="accordion-inner">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div class="pain-card" style="border-color:rgba(239,83,80,0.2)"><p class="font-bold text-sm mb-1" style="color:var(--accent-red)">Péritonéale</p><p class="text-xs" style="color:var(--fg-muted)">Permanente, localisée puis diffuse. Augmentée toux/palpation. Contracture invincible + Douglas douloureux</p></div>
+                            <div class="pain-card" style="border-color:rgba(79,195,247,0.2)"><p class="font-bold text-sm mb-1" style="color:var(--accent-blue)">Vasculaire</p><p class="text-xs" style="color:var(--fg-muted)"><strong>Angor abdominal :</strong> crampe péri-ombilicale, post-prandiale précoce, cède au jeûne<br><strong>Infarctus mésentérique :</strong> atroce, permanente, diffuse + choc</p></div>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="pain-card" style="border-color:rgba(245,183,49,0.2)"><p class="font-bold text-sm mb-1" style="color:var(--accent-warm)">Pariétale</p><p class="text-xs" style="color:var(--fg-muted)">Hématome des grands droits. Moitié inférieure, permanente, augmentée mouvements/pression</p></div>
+                            <div class="pain-card" style="border-color:rgba(206,147,216,0.2)"><p class="font-bold text-sm mb-1" style="color:var(--accent-purple)">Rapportées (extra-abdominales)</p><p class="text-xs" style="color:var(--fg-muted)"><strong>Thoracique :</strong> IDM, péricardite, pneumonie<br><strong>Génitale :</strong> irradiation lombes/sacrum<br><strong>Vertébrale :</strong> radiculaire<br><strong>Métabolique :</strong> cétose, saturnisme, dyscalcémie<br><strong>Neurologique :</strong> épilepsie abdominale<br><strong>Psychique</strong></p></div>
+                        </div>
+                    </div>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="glass-card reveal">
+            <div class="top-line line-blue"></div>
+            <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fas fa-flask" style="color:var(--accent-blue)"></i> Explorations</h3>
+            <div class="flex flex-wrap gap-2">
+                <span class="exploration-tag">NFS, CRP</span><span class="exploration-tag">Lipasémie</span><span class="exploration-tag">Bilan hépatique</span><span class="exploration-tag">βHCG</span><span class="exploration-tag">ECG</span><span class="exploration-tag">ASP</span><span class="exploration-tag">Échographie abdominale</span><span class="exploration-tag">TDM abdominale</span><span class="exploration-tag">Endoscopie digestive haute</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================== AUTRES SIGNES ============================== -->
+<section class="section-block">
+    <div class="max-w-6xl mx-auto px-6 relative">
+        <span class="section-num" style="font-size:6rem;">08</span>
+        <div class="reveal mb-10">
+            <span class="badge badge-blue mb-4"><i class="fas fa-list-ul"></i> Compléments</span>
+            <h2 class="text-4xl md:text-6xl font-bold mb-5">Autres Signes Fonctionnels</h2>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="glass-card reveal"><div class="top-line line-blue"></div><h4 class="font-bold mb-2 flex items-center gap-2"><i class="fas fa-fire-alt text-sm" style="color:var(--accent-blue)"></i> Dyspepsie</h4><p class="text-sm" style="color:var(--fg-muted)">Épigastralgie type brûlure avec satiété précoce</p></div>
+            <div class="glass-card reveal reveal-delay-1"><div class="top-line line-red"></div><h4 class="font-bold mb-2 flex items-center gap-2"><i class="fas fa-fire text-sm" style="color:var(--accent-red)"></i> Pyrosis</h4><p class="text-sm" style="color:var(--fg-muted)">Remontée acide dans la bouche, brûlure œsophagienne</p></div>
+            <div class="glass-card reveal reveal-delay-2"><div class="top-line line-warm"></div><h4 class="font-bold mb-2 flex items-center gap-2"><i class="fas fa-toilet text-sm" style="color:var(--accent-warm)"></i> Épreinte</h4><p class="text-sm" style="color:var(--fg-muted)">Faux besoin irrésistible d'exonérer, suivi ou non de selles</p></div>
+            <div class="glass-card reveal reveal-delay-1"><div class="top-line line-purple"></div><h4 class="font-bold mb-2 flex items-center gap-2"><i class="fas fa-compress-alt text-sm" style="color:var(--accent-purple)"></i> Ténesme</h4><p class="text-sm" style="color:var(--fg-muted)">Sensation douloureuse de tension / corps étranger intra-rectal</p></div>
+            <div class="glass-card reveal reveal-delay-2"><div class="top-line line-teal"></div><h4 class="font-bold mb-2 flex items-center gap-2"><i class="fas fa-undo text-sm" style="color:var(--accent-teal)"></i> Régurgitations</h4><p class="text-sm" style="color:var(--fg-muted)">Reflux œsophagien vers la bouche sans effort de vomissement</p></div>
+            <div class="glass-card reveal reveal-delay-3"><div class="top-line line-green"></div><h4 class="font-bold mb-2 flex items-center gap-2"><i class="fas fa-redo text-sm" style="color:var(--accent)"></i> Rumination</h4><p class="text-sm" style="color:var(--fg-muted)">Mérycisme : physiologique nourrisson, pathologique adulte</p></div>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================== SYNDROMES ============================== -->
+<section class="section-block" id="syndromes">
+    <div class="max-w-6xl mx-auto px-6 relative">
+        <span class="section-num">09</span>
+        <div class="reveal text-center mb-16">
+            <span class="badge badge-green mb-4"><i class="fas fa-table"></i> Synthèse</span>
+            <h2 class="text-4xl md:text-6xl font-bold mb-5">Principaux Syndromes</h2>
+            <p class="text-lg max-w-2xl mx-auto" style="color:var(--fg-muted)">Regroupement syndromique des signes fonctionnels digestifs</p>
+        </div>
+        <div class="reveal overflow-x-auto">
+            <table class="syndrome-table">
+                <thead><tr><th style="width:18%">Syndrome</th><th style="width:42%">Signes fonctionnels</th><th style="width:40%">Étiologies</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="badge badge-warm">Dyspeptique</span></td><td>Épigastralgie, plénitude post-prandiale, ballonnement, satiété précoce</td><td>UGD, gastrite, cancer gastrique, dyspepsie fonctionnelle</td></tr>
+                    <tr><td><span class="badge badge-red">Reflux</span></td><td>Pyrosis, régurgitation, syndrome postural</td><td>RGO, hernie hiatale, obésité, grossesse</td></tr>
+                    <tr><td><span class="badge badge-red">Dysphagique</span></td><td>Dysphagie, odynophagie</td><td>Sténose œsophagienne, cancer, compression, troubles moteurs</td></tr>
+                    <tr><td><span class="badge badge-teal">Diarrhéique</span></td><td>&gt; 3 selles liquides/jour</td><td>Infectieuse, inflammatoire (Crohn), médicamenteuse</td></tr>
+                    <tr><td><span class="badge badge-warm">Constipation</span></td><td>&lt; 3 selles/semaine, dures, effort de poussée</td><td>Fonctionnelle, métabolique, médicamenteuse, tumeur colique</td></tr>
+                    <tr><td><span class="badge badge-purple">Dysentérique</span></td><td>Évacuation glairo-sanglante, épreinte, ténesme</td><td>RCH, infection parasitaire</td></tr>
+                    <tr><td><span class="badge badge-red">Hémorragique</span></td><td>Hématémèse, méléna, rectorragie</td><td>Ulcère gastroduodénal, rupture varices, cancer digestif</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ============================== CONCLUSION ============================== -->
+<section class="section-block" id="conclusion">
+    <div class="max-w-4xl mx-auto px-6 text-center">
+        <div class="reveal">
+            <span class="badge badge-green mb-6"><i class="fas fa-check-circle"></i> Conclusion</span>
+            <h2 class="text-4xl md:text-6xl font-bold mb-12">Points Clés</h2>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-5 text-left mb-16">
+            <div class="glass-card reveal reveal-delay-1"><div class="top-line line-green"></div><div class="flex items-start gap-4"><div class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.15)"><span class="text-sm font-bold" style="color:var(--accent)">1</span></div><p class="text-sm" style="color:var(--fg-muted)">Signes fonctionnels digestifs <strong style="color:var(--fg)">fréquents et peu spécifiques</strong></p></div></div>
+            <div class="glass-card reveal reveal-delay-2"><div class="top-line line-green"></div><div class="flex items-start gap-4"><div class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.15)"><span class="text-sm font-bold" style="color:var(--accent)">2</span></div><p class="text-sm" style="color:var(--fg-muted)">Analyse reposant sur un <strong style="color:var(--fg)">interrogatoire précis et systématisé</strong></p></div></div>
+            <div class="glass-card reveal reveal-delay-1"><div class="top-line line-green"></div><div class="flex items-start gap-4"><div class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center" style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.15)"><span class="text-sm font-bold" style="color:var(--accent)">3</span></div><p class="text-sm" style="color:var(--fg-muted)">Bonne analyse sémiologique = <strong style="color:var(--fg)">orientation diagnostique</strong> selon le contexte</p></div></div>
+            <div class="glass-card reveal reveal-delay-2" style="border-color:rgba(239,83,80,0.2)"><div class="top-line line-red"></div><div class="flex items-start gap-4"><div class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center" style="background:rgba(239,83,80,0.1);border:1px solid rgba(239,83,80,0.15)"><span class="text-sm font-bold" style="color:var(--accent-red)">4</span></div><p class="text-sm" style="color:var(--fg-muted)"><strong style="color:var(--accent-red)">Éliminer en premier une cause organique</strong> devant tout signe évocateur</p></div></div>
+            <div class="glass-card reveal reveal-delay-1" style="border-color:rgba(239,83,80,0.2)"><div class="top-line line-red"></div><div class="flex items-start gap-4"><div class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center" style="background:rgba(239,83,80,0.1);border:1px solid rgba(239,83,80,0.15)"><span class="text-sm font-bold" style="color:var(--accent-red)">5</span></div><p class="text-sm" style="color:var(--fg-muted)"><strong style="color:var(--accent-red)">Rechercher les signes de gravité</strong> systématiquement</p></div></div>
+            <div class="glass-card reveal reveal-delay-2"><div class="top-line line-blue"></div><div class="flex items-start gap-4"><div class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center" style="background:rgba(79,195,247,0.1);border:1px solid rgba(79,195,247,0.15)"><span class="text-sm font-bold" style="color:var(--accent-blue)">6</span></div><p class="text-sm" style="color:var(--fg-muted)">Examens complémentaires <strong style="color:var(--fg)">orientés par la clinique</strong></p></div></div>
+        </div>
+        <div class="reveal">
+            <a href="#hero" class="inline-flex items-center gap-3 px-9 py-4 rounded-2xl font-bold text-sm transition-all duration-300 hover:scale-105" style="color:var(--bg);background:linear-gradient(135deg,var(--accent),var(--accent-teal));box-shadow:0 4px 30px var(--accent-glow);">
+                <i class="fas fa-arrow-up text-xs"></i> Retour en haut
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="footer-section relative py-20" style="background:var(--bg-secondary);">
+    <div class="max-w-5xl mx-auto px-6 text-center relative z-10">
+        <!-- Credit Medicine and Charity -->
+        <div class="credit-badge mb-10 inline-flex">
+            <i class="fas fa-hand-holding-heart"></i>
+            <span class="dot-sep"></span>
+            <span>Medicine and Charity</span>
+            <span class="dot-sep"></span>
+            <i class="fas fa-heartbeat"></i>
+        </div>
+
+        <div class="flex items-center justify-center gap-3 mb-5">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, var(--accent), var(--accent-teal)); box-shadow: 0 0 20px var(--accent-glow);">
+                <i class="fas fa-stethoscope text-sm" style="color: var(--bg);"></i>
+            </div>
+            <span class="font-bold tracking-wide">Sémiologie Digestive</span>
+        </div>
+        <p class="text-sm mb-2" style="color: var(--fg-muted);">
+            Faculté de Médecine Saad Dahlab Blida 1 — 3ème Année — 2025/2026
+        </p>
+        <p class="text-sm mb-8" style="color: var(--fg-muted);">
+            Dr N. EL Ayadi &bull; Dr Imane Guettaf &bull; CHU de Douera
+        </p>
+        <div class="pt-8" style="border-top: 1px solid var(--border);">
+            <p class="text-xs mb-3" style="color: rgba(122,153,138,0.5);">Cours à visée pédagogique — Ne remplace pas la pratique clinique</p>
+            <p class="text-xs flex items-center justify-center gap-2" style="color: rgba(122,153,138,0.35);">
+                <i class="fas fa-hand-holding-heart"></i>
+                Conçu avec soin par <strong style="color:rgba(52,211,153,0.4)">Medicine and Charity</strong> — Pour une médecine accessible à tous
+            </p>
+        </div>
+    </div>
+</footer>
+
+<script>
+// === Canvas fond animé avec particules connectées ===
+(function() {
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [], mouse = { x: -1000, y: -1000 };
+    const PARTICLE_COUNT = 60;
+    const CONNECTION_DIST = 150;
+
+    function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    }
+
+    function createParticle() {
+        return {
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+            r: Math.random() * 1.5 + 0.5,
+            alpha: Math.random() * 0.3 + 0.1
+        };
+    }
+
+    function init() {
+        resize();
+        particles = [];
+        for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(createParticle());
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, w, h);
+
+        // Connexions
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < CONNECTION_DIST) {
+                    const alpha = (1 - dist / CONNECTION_DIST) * 0.06;
+                    ctx.strokeStyle = 'rgba(52, 211, 153, ' + alpha + ')';
+                    ctx.lineWidth = 0.5;
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        // Particules
+        for (let p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > w) p.vx *= -1;
+            if (p.y < 0 || p.y > h) p.vy *= -1;
+
+            // Interaction souris
+            const mdx = p.x - mouse.x;
+            const mdy = p.y - mouse.y;
+            const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
+            if (mDist < 200) {
+                const force = (200 - mDist) / 200 * 0.008;
+                p.vx += mdx * force;
+                p.vy += mdy * force;
+            }
+
+            // Limiter vitesse
+            const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+            if (speed > 1) { p.vx *= 0.99; p.vy *= 0.99; }
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, Math.max(0.5, p.r), 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(52, 211, 153, ' + p.alpha + ')';
+            ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', function(e) {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+    });
+
+    init();
+    draw();
+})();
+
+// === Barre de progression ===
+const progressBar = document.getElementById('readingProgress');
+window.addEventListener('scroll', function() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+}, { passive: true });
+
+// === Navigation masquer/montrer ===
+let lastScroll = 0;
+const nav = document.getElementById('mainNav');
+window.addEventListener('scroll', function() {
+    const cur = window.scrollY;
+    nav.classList.toggle('nav-hidden', cur > lastScroll && cur > 200);
+    lastScroll = cur;
+}, { passive: true });
+
+// === Bouton retour en haut flottant ===
+const floatCta = document.getElementById('floatCta');
+window.addEventListener('scroll', function() {
+    floatCta.classList.toggle('visible', window.scrollY > 600);
+}, { passive: true });
+floatCta.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// === Menu mobile ===
+const mobileBtn = document.getElementById('mobileMenuBtn');
+const mobileMenu = document.getElementById('mobileMenu');
+mobileBtn.addEventListener('click', function() {
+    mobileMenu.classList.toggle('hidden');
+    const icon = mobileBtn.querySelector('i');
+    icon.classList.toggle('fa-bars');
+    icon.classList.toggle('fa-times');
+});
+document.querySelectorAll('.mobile-link').forEach(function(link) {
+    link.addEventListener('click', function() {
+        mobileMenu.classList.add('hidden');
+        const icon = mobileBtn.querySelector('i');
+        icon.classList.add('fa-bars');
+        icon.classList.remove('fa-times');
+    });
+});
+
+// === Scroll reveal ===
+const revealObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+}, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+document.querySelectorAll('.reveal').forEach(function(el) { revealObserver.observe(el); });
+
+// === Sidebar dots ===
+const sectionIds = ['hero','objectifs','appetit','dysphagie','vomissements','transit','douleurs','hemorragies','syndromes'];
+const dots = document.querySelectorAll('.sidebar-dot');
+
+dots.forEach(function(dot) {
+    dot.addEventListener('click', function() {
+        const el = document.getElementById(this.getAttribute('data-target'));
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+    });
+});
+
+const dotObserver = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+            const id = entry.target.id;
+            dots.forEach(function(d) { d.classList.toggle('active', d.getAttribute('data-target') === id); });
+        }
+    });
+}, { threshold: 0.25 });
+sectionIds.forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) dotObserver.observe(el);
+});
+
+// === Accordéons ===
+function toggleAccordion(btn) {
+    const content = btn.nextElementSibling;
+    const isOpen = btn.classList.contains('open');
+    // Fermer les autres de la même section
+    const parent = btn.parentElement;
+    parent.querySelectorAll('.accordion-btn.open').forEach(function(openBtn) {
+        if (openBtn !== btn) { openBtn.classList.remove('open'); openBtn.nextElementSibling.classList.remove('open'); }
+    });
+    btn.classList.toggle('open', !isOpen);
+    content.classList.toggle('open', !isOpen);
+}
+</script>
+
+</body>
+</html>
